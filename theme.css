@@ -1,0 +1,189 @@
+/* =====================================================================
+   Hi-Tech Computer Academy Kochas — shared theme
+   Used by: index.html, student.html, test.html, result.html, review.html
+   Change a colour here and every page changes.
+   ===================================================================== */
+:root {
+  --navy:   #002060;   /* header bar, Q.No header, table heading */
+  --btn:    #243f60;   /* Previous / Next / normal buttons */
+  --btn-hv: #34537a;
+  --green:  #00ff00;   /* Submit */
+  --yellow: #ffff00;   /* ribbon, current question */
+  --line:   #000;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+  background:#fff;
+  color:#000;
+  font-size:16px;
+}
+
+/* ---------- frame + header ---------- */
+.app {
+  width:100%;
+  max-width:1000px;
+  margin:0 auto;
+  min-height:100vh;
+  border:2px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+}
+.app.full { max-width:none; height:100vh; min-height:0; }
+
+.hdr {
+  flex:none;
+  background:var(--navy);
+  color:#fff;
+  text-align:center;
+  font-size:30px;
+  padding:12px 10px;
+  line-height:1.2;
+}
+
+.screen { display:none; flex:1; flex-direction:column; padding:24px 34px; min-height:0; }
+.screen.active { display:flex; }
+
+/* centred narrow page (login / student details) */
+.page {
+  flex:1; width:100%; max-width:460px; margin:0 auto;
+  padding:26px 34px; display:flex; flex-direction:column;
+}
+
+.pageTitle { font-size:24px; color:var(--navy); text-align:center; font-weight:700; margin-bottom:6px; }
+.sub { color:#333; font-size:15px; text-align:center; margin-bottom:18px; }
+
+/* ---------- yellow ribbon ---------- */
+.ribbon {
+  position:relative;
+  display:inline-block;
+  min-width:280px;
+  padding:7px 46px;
+  text-align:center;
+  font-size:22px;
+  background:#000;
+  clip-path:polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+}
+.ribbon::before {
+  content:'';
+  position:absolute; top:2px; right:2px; bottom:2px; left:2px;
+  background:radial-gradient(ellipse at center, #ffff00 0%, #ffff9a 55%, #ffffff 100%);
+  clip-path:polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+}
+.ribbon > span { position:relative; }
+
+/* ---------- buttons ---------- */
+.btn {
+  background:var(--btn);
+  color:#fff;
+  border:2px solid #1a2d44;
+  border-radius:10px;
+  padding:11px 26px;
+  font-size:18px;
+  font-family:inherit;
+  cursor:pointer;
+}
+.btn:hover { background:var(--btn-hv); }
+.btn:disabled { opacity:.4; cursor:not-allowed; }
+.btn.submit { background:var(--green); color:#000; border:2px solid #000; }
+.btn.submit:hover { background:#33ff33; }
+.btn.secondary { background:#fff; color:#000; border:2px solid #000; }
+.btn.secondary:hover { background:#fffbd0; }
+.page .btn { width:100%; margin-top:24px; }
+
+/* ---------- forms ---------- */
+label { display:block; font-size:15px; font-weight:700; margin:14px 0 5px; }
+input, select {
+  width:100%; padding:10px 12px;
+  border:2px solid #000; border-radius:6px;
+  font-size:16px; font-family:inherit; background:#fff; color:#000;
+}
+input:focus, select:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(0,32,96,.22); }
+.error { color:#c00000; font-weight:700; text-align:center; margin-top:12px; min-height:18px; }
+.branchWrap { text-align:center; }
+.branchTag { display:inline-block; background:var(--yellow); border:2px solid #000; padding:3px 18px; font-weight:700; border-radius:4px; margin-bottom:6px; }
+
+/* ---------- branch buttons / backup bar (result + review) ---------- */
+.branchGrid { display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:6px; }
+.branchBtn {
+  width:100%; max-width:420px;
+  background:var(--btn); color:#fff; border:2px solid #1a2d44; border-radius:10px;
+  padding:16px; font-size:19px; font-family:inherit; cursor:pointer;
+}
+.branchBtn:hover { background:var(--btn-hv); }
+.empty { color:#555; text-align:center; margin-top:20px; }
+
+.backupBar { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:30px; }
+.backupBtn {
+  background:#fff; color:#000; border:2px solid #000; border-radius:8px;
+  padding:9px 16px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer;
+}
+.backupBtn:hover { background:#fffbd0; }
+.backupBtn.danger { border-color:#c00000; color:#c00000; }
+.backupBtn.danger:hover { background:#ffe5e5; }
+.backupMsg { text-align:center; font-weight:700; margin-top:10px; min-height:18px; }
+
+.topbar { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.backBtn {
+  background:var(--btn); color:#fff; border:2px solid #1a2d44; border-radius:8px;
+  padding:7px 16px; font-size:15px; font-family:inherit; cursor:pointer;
+}
+.backBtn:hover { background:var(--btn-hv); }
+.titleTag { font-weight:700; color:var(--navy); font-size:19px; }
+
+/* ---------- tables ---------- */
+.tableWrap { overflow-x:auto; border:2px solid #000; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th { background:var(--navy); color:#fff; text-align:left; padding:9px 10px; font-weight:600; }
+td { padding:9px 10px; border-bottom:1px solid #bbb; }
+tr.rowClick { cursor:pointer; }
+tr.rowClick:hover { background:#fffbd0; }
+
+/* ---------- detail card (also used on the exam start screen) ---------- */
+.marksBig { text-align:center; margin:6px 0 16px; }
+.marksBig b { font-size:42px; color:var(--navy); }
+.marksBig span { display:block; font-size:12px; letter-spacing:1px; color:#444; }
+.detailCard { border:2px solid #000; padding:6px 22px; }
+.detailRow { display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid #ccc; font-size:16px; }
+.detailRow:last-child { border-bottom:none; }
+.detailRow span { color:#444; }
+.detailRow b { color:#000; text-align:right; }
+
+.navRow { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; }
+.navBtn {
+  flex:1; background:var(--btn); color:#fff; border:2px solid #1a2d44; border-radius:10px;
+  padding:11px 14px; font-size:15px; font-family:inherit; cursor:pointer;
+}
+.navBtn:hover { background:var(--btn-hv); }
+.navBtn:disabled { opacity:.35; cursor:not-allowed; }
+.navCount { font-size:14px; color:#333; font-weight:700; white-space:nowrap; }
+
+/* ---------- answer review list ---------- */
+.studentTag { text-align:center; font-weight:700; margin-bottom:12px; }
+.rev-item { border:2px solid #000; padding:10px 14px; margin-bottom:10px; }
+.rev-q { font-size:16px; font-weight:700; margin-bottom:6px; }
+.rev-a { font-size:14.5px; margin-bottom:2px; }
+.rev-a.ok { color:#007a00; }
+.rev-a.bad { color:#c00000; }
+
+
+/* ---------- mobile (shared by every page) ---------- */
+html { -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+.hdr { font-size:clamp(17px, 5.2vw, 30px); }
+@media (max-width:700px){
+  .hdr { padding:10px 8px; }
+  .pageTitle { font-size:22px; }
+  .sub { font-size:14px; margin-bottom:14px; }
+  .ribbon { min-width:0; padding:6px 30px; font-size:18px; }
+  .btn { min-height:46px; padding:10px 18px; font-size:17px; }
+  .page { padding:20px 16px; }
+}
+@media (hover:none){
+  .btn:hover { background:var(--btn); }
+  .btn.secondary:hover { background:#fff; }
+  .btn.submit:hover { background:var(--green); }
+  .branchBtn:hover { background:var(--btn); }
+}

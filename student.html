@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Details</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { width:100%; height:100%; margin:0; }
+  .app, .app.full { width:100% !important; max-width:none !important; height:100vh !important; min-height:100vh; margin:0 !important; border:none !important; border-radius:0 !important; box-shadow:none !important; display:flex; flex-direction:column; }
+  .page { flex:1; width:100%; max-width:560px; margin:0 auto; padding:30px 24px; overflow-y:auto; display:flex; flex-direction:column; box-sizing:border-box; }
+  .page .pageTitle { margin-top:auto; }
+  .page .error { margin-bottom:auto; }
+  .page input, .page select, .page .btn { width:100%; box-sizing:border-box; }
+  .page .btn { margin-top:18px; }
+
+  @media (max-width:700px){
+    .app, .app.full { height:100dvh !important; min-height:100dvh !important; }
+    .page { padding:18px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app full">
+  <div class="hdr">Hi-Tech Computer Academy Kochas</div>
+  <div class="page">
+  <h2 class="pageTitle">Student Details</h2>
+  <p class="sub">Enter the details below</p>
+
+  <label for="sName">Name</label>
+  <input type="text" id="sName" placeholder="Student full name">
+
+  <label for="sRoll">Roll Number</label>
+  <input type="text" id="sRoll" placeholder="Roll number">
+
+  <label for="sFather">Father's Name</label>
+  <input type="text" id="sFather" placeholder="Father's name">
+
+  <label for="sCourse">Course</label>
+  <select id="sCourse">
+    <option value="" disabled selected >-- Select Course --</option>
+    <option value="Tally">Tally</option>
+  </select>
+
+  <button class="btn" id="continueBtn">Start Test →</button>
+  <p class="error" id="errorMsg"></p>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+$('continueBtn').addEventListener('click', () => {
+  const name = $('sName').value.trim();
+  const roll = $('sRoll').value.trim();
+  const fatherName = $('sFather').value.trim();
+  const course = $('sCourse').value.trim();
+
+  if (!name || !roll || !fatherName || !course){
+    $('errorMsg').textContent = 'Please fill in all fields';
+    return;
+  }
+
+  sessionStorage.setItem('examStudent', JSON.stringify({ name, roll, fatherName, course }));
+  const picked = sessionStorage.getItem('examTest');
+  window.location.href = (picked === 'test2.html') ? 'test2.html' : 'test.html';
+});
+</script>
+</body>
+</html>

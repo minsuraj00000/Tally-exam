@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Test</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  /* ---------- exam page layout (matches the approved mock-up) ---------- */
+
+  /* start screen */
+  #home { align-items:center; justify-content:center; text-align:center; }
+  .homeWrap { width:100%; max-width:460px; }
+  .homeWrap .detailCard { text-align:left; }
+  .stat { font-size:16px; color:#333; margin:18px 0 6px; }
+  #home .btn { width:100%; margin-top:10px; }
+
+  /* quiz screen */
+  #quiz { padding:0; }
+  .infoRow, .idRow { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:0 30px; }
+  .infoRow { padding-top:10px; }
+  .qcount { font-size:21px; }
+  .timeBox { text-align:right; font-size:19px; line-height:1.4; }
+  .idRow { font-size:19px; padding-top:2px; padding-bottom:6px; }
+  .idRow .mid { text-align:center; }
+  .thick { flex:none; height:5px; background:#000; margin:4px 26px 0; }
+
+  .quizBody { flex:1; display:flex; min-height:0; padding:14px 26px 16px 30px; }
+  .qMain { flex:1; display:flex; flex-direction:column; min-width:0; margin-right:26px; }
+  .qScroll { flex:1; overflow-y:auto; min-height:0; }
+  .qtext { font-size:23px; line-height:1.45; margin-bottom:14px; }
+  .opt {
+    display:flex; align-items:flex-start; width:100%; text-align:left;
+    padding:10px 14px; margin-bottom:8px;
+    background:transparent; color:#000; border:2px solid transparent; border-radius:8px;
+    font-family:inherit; font-size:20px; line-height:1.4; cursor:pointer;
+  }
+  .opt .ol { font-weight:700; min-width:34px; flex:none; }
+  .opt:hover { background:#fffbd0; border-color:#d9cf00; }
+  .opt.selected { background:#dce6ff; border-color:var(--navy); font-weight:700; }
+
+  .navrow { flex:none; display:flex; padding-top:12px; }
+  .navrow .btn { flex:1; height:52px; font-size:21px; margin-right:26px; padding:0 10px; }
+  .navrow .btn:last-child { margin-right:0; }
+
+  .qPanel { width:104px; flex:none; display:flex; flex-direction:column; min-height:0; border:2px solid #000; }
+  .qPanelHead { flex:none; background:var(--navy); color:#fff; text-align:center; font-size:19px; padding:12px 0; }
+  .qList { flex:1; overflow-y:auto; min-height:0; padding:10px 0 2px; position:relative; }
+  .qBox {
+    display:block; width:64px; height:40px; margin:0 auto 8px;
+    background:#fff; color:#000; border:2px solid #000;
+    font-family:inherit; font-size:18px; cursor:pointer;
+  }
+  .qBox:hover { background:#fffbd0; }
+  .qBox.answered { background:#8fe38f; }
+  .qBox.skipped { background:#ff6b6b; color:#fff; }
+  .qBox.cur { background:var(--yellow); font-weight:700; border-width:3px; }
+
+  /* submitted screen */
+  #result { align-items:center; justify-content:center; text-align:center; }
+  .successCircle { width:96px; height:96px; border-radius:50%; background:#00b050; display:flex; align-items:center; justify-content:center; margin-bottom:20px; border:3px solid #000; }
+  .successMsg { font-size:26px; color:var(--navy); font-weight:700; }
+  .ring { width:140px; height:140px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:conic-gradient(var(--navy) calc(var(--pct)*1%), #e5e7eb 0); }
+  .ring-inner { width:112px; height:112px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+  /* ---------- FULL SCREEN for every page ---------- */
+  html, body { width:100%; height:100%; margin:0; }
+  .app, .app.full { width:100% !important; max-width:none !important; height:100vh !important; min-height:100vh; margin:0 !important; border:none !important; border-radius:0 !important; box-shadow:none !important; display:flex; flex-direction:column; }
+  .screen { flex:1; min-height:0; width:100%; }
+  .homeWrap { max-width:560px; }
+  #fullResult, #review, #result, #home { overflow-y:auto; padding:24px 30px; }
+  .pageWrap { width:100%; max-width:900px; margin:0 auto; display:flex; flex-direction:column; flex:1; min-height:0; }
+  .resultWrap { width:100%; max-width:520px; margin:0 auto; display:flex; flex-direction:column; align-items:center; }
+  .resultWrap .btn { width:100%; margin-top:12px; }
+  .resTitle { margin:18px 0 4px; color:var(--navy); font-size:26px; }
+  .resSub { font-size:17px; color:#333; margin-bottom:10px; }
+  .successCircle { width:72px; height:72px; margin-bottom:12px; }
+  .successMsg { margin-bottom:22px; font-size:24px; }
+  .ring-inner b { font-size:26px; }
+  .ring-inner span { font-size:12px; letter-spacing:1px; color:#444; }
+  .reviewTitle { font-size:24px; color:var(--navy); margin-bottom:12px; }
+  .rev-item { border:2px solid #000; padding:12px 16px; margin-bottom:10px; background:#fff; }
+  .rev-q { font-size:19px; font-weight:700; margin-bottom:8px; line-height:1.4; }
+  .rev-a { font-size:17px; padding:4px 8px; margin-top:4px; }
+  .rev-a.ok { background:#d9f5d9; color:#0a5c0a; }
+  .rev-a.bad { background:#ffd9d9; color:#a00000; }
+  #review .btn, #fullResult .btn { margin-top:12px; }
+
+  #home, #result { justify-content:flex-start; }
+  .homeWrap, .resultWrap { margin:auto; }
+  @media (max-width:700px){
+    .hdr { font-size:20px; }
+    .ribbon { min-width:0; padding:5px 26px; font-size:16px; }
+    .infoRow, .idRow { padding:0 12px; font-size:14px; }
+    .qcount, .timeBox { font-size:14px; }
+    .quizBody { padding:10px 12px; }
+    .qMain { margin-right:10px; }
+    .qtext { font-size:18px; }
+    .opt { font-size:16px; }
+    .navrow .btn { font-size:15px; height:46px; margin-right:8px; }
+    .qPanel { width:68px; }
+    .qBox { width:46px; height:34px; font-size:15px; }
+    .thick { margin:4px 12px 0; }
+  }
+
+  /* hidden-from-student screens (kept so the data can still be filled) */
+  #fullResult .fr-marks { text-align:center; margin:6px 0 16px; }
+  #fullResult .fr-marks b { font-size:34px; color:var(--navy); }
+  #fullResult .fr-marks span { display:block; font-size:12px; color:#444; letter-spacing:1px; }
+  #fullResult .fr-card { border:2px solid #000; padding:10px 20px; margin-bottom:14px; }
+  #fullResult .fr-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #ccc; }
+  #fullResult .fr-row:last-child { border-bottom:none; }
+  #review .scroll { overflow-y:auto; flex:1; }
+
+  /* =====================================================================
+     MOBILE LAYOUT (phones) - only styling, nothing else is changed
+     ===================================================================== */
+  @media (max-width:700px){
+    .app, .app.full { height:100dvh !important; min-height:100dvh !important; }
+    .hdr { font-size:clamp(16px, 5vw, 20px); padding:9px 8px; }
+
+    /* start / result / review screens */
+    #fullResult, #review, #result, #home { padding:16px 14px; }
+    .homeWrap .pageTitle { font-size:21px; margin:16px 0 10px !important; }
+    .detailCard { padding:4px 14px; }
+    .detailRow { font-size:15px; flex-wrap:wrap; gap:2px 12px; }
+    .detailRow b { word-break:break-word; }
+    .stat { font-size:15px; margin:14px 0 4px; }
+    .ring { width:120px; height:120px; }
+    .ring-inner { width:96px; height:96px; }
+    .ring-inner b { font-size:22px; }
+    .successCircle { width:60px; height:60px; border-width:2px; }
+    .successCircle svg { width:32px; height:32px; }
+    .successMsg { font-size:20px; margin-bottom:16px; text-align:center; }
+    .resTitle { font-size:22px; }
+    .resSub { font-size:15px; }
+    .reviewTitle { font-size:20px; }
+    .rev-item { padding:10px 12px; }
+    .rev-q { font-size:16px; }
+    .rev-a { font-size:14.5px; }
+    #fullResult .fr-card { padding:6px 14px; }
+    #fullResult .fr-row { gap:12px; flex-wrap:wrap; }
+    #fullResult .fr-row b { word-break:break-word; text-align:right; }
+
+    /* quiz screen */
+    .infoRow { grid-template-columns:auto 1fr auto; gap:8px; padding:8px 12px 0; }
+    .infoRow .ribbon { justify-self:center; padding:4px 20px; font-size:15px; }
+    .qcount { font-size:15px; font-weight:700; }
+    .timeBox { font-size:13px; line-height:1.35; }
+    .idRow { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 10px; padding:2px 12px 4px; font-size:13px; }
+    .idRow > div:empty { display:none; }
+    .idRow .mid { text-align:right; }
+    .thick { height:3px; margin:2px 12px 0; }
+    .quizBody { padding:8px 10px 10px 12px; }
+    .qMain { margin-right:8px; }
+    .qtext { font-size:17px; line-height:1.4; margin-bottom:10px; }
+    .opt { font-size:15.5px; padding:9px 10px; margin-bottom:6px; }
+    .opt .ol { min-width:26px; }
+    .navrow { padding-top:8px; }
+    .navrow .btn { height:44px; min-height:0; font-size:14px; margin-right:6px; padding:0 4px; border-radius:8px; }
+    .qPanel { width:58px; }
+    .qPanelHead { font-size:14px; padding:8px 0; }
+    .qList { padding:8px 0 2px; }
+    .qBox { width:42px; height:32px; font-size:14px; margin-bottom:6px; }
+  }
+
+  @media (max-width:380px){
+    .infoRow .ribbon { padding:3px 14px; font-size:14px; }
+    .qtext { font-size:16px; }
+    .opt { font-size:14.5px; padding:8px; }
+    .navrow .btn { font-size:13px; margin-right:5px; }
+    .qPanel { width:52px; }
+    .qBox { width:38px; }
+  }
+
+  /* phones held sideways: very little height */
+  @media (max-height:480px) and (orientation:landscape){
+    .hdr { font-size:15px; padding:4px 8px; }
+    .infoRow { padding-top:4px; }
+    .idRow { padding-bottom:2px; }
+    .qtext { font-size:15px; margin-bottom:6px; }
+    .opt { font-size:14px; padding:5px 8px; margin-bottom:4px; }
+    .navrow { padding-top:4px; }
+    .navrow .btn { height:36px; font-size:13px; }
+    .qBox { height:28px; margin-bottom:4px; }
+    .qPanelHead { padding:4px 0; font-size:13px; }
+  }
+
+  /* touch screens: no "stuck" hover colours */
+  @media (hover:none){
+    .opt:hover:not(.selected) { background:transparent; border-color:transparent; }
+    .qBox:hover:not(.answered):not(.skipped):not(.cur) { background:#fff; }
+  }
+</style>
+</head>
+<body>
+<div class="app full">
+  <div class="hdr">Hi-Tech Computer Academy Kochas</div>
+
+  <!-- START -->
+  <div id="home" class="screen active">
+    <div class="homeWrap">
+      <div class="ribbon"><span id="homeTopic">Topic</span></div>
+      <h2 class="pageTitle" style="margin:20px 0 14px;">Student Details</h2>
+      <div class="detailCard">
+        <div class="detailRow"><span>Name</span><b id="hName"></b></div>
+        <div class="detailRow"><span>Roll Number</span><b id="hRoll"></b></div>
+        <div class="detailRow"><span>Father's Name</span><b id="hFather"></b></div>
+        <div class="detailRow"><span>Course</span><b id="hCourse"></b></div>
+      </div>
+      <p class="stat" id="statLine"></p>
+      <button class="btn" id="startBtn">Start Exam</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="screen">
+    <div class="infoRow">
+      <div class="qcount" id="qCount">1/80</div>
+      <div class="ribbon"><span id="topicText">Topic</span></div>
+      <div class="timeBox">
+        <div>Time : <b id="timerText">01:10:00</b></div>
+        <div>FM : <b id="fmText">80</b></div>
+      </div>
+    </div>
+    <div class="idRow">
+      <div>Name : <b id="qName"></b></div>
+      <div class="mid">Roll No : <b id="qRoll"></b></div>
+      <div></div>
+    </div>
+    <div class="thick"></div>
+
+    <div class="quizBody">
+      <div class="qMain">
+        <div class="qScroll" id="qScroll">
+          <div class="qtext" id="qText"></div>
+          <div class="options" id="optionsBox"></div>
+        </div>
+        <div class="navrow">
+          <button class="btn" id="prevBtn">Previous</button>
+          <button class="btn" id="nextBtn">Save & Next</button>
+          <button class="btn submit" id="submitBtn">Submit</button>
+        </div>
+      </div>
+      <div class="qPanel">
+        <div class="qPanelHead">Q.No</div>
+        <div class="qList" id="qList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="screen">
+    <div class="resultWrap">
+      <div class="successCircle"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+      <h2 class="successMsg">Exam Submitted Successfully</h2>
+      <div class="ring" id="ring"><div class="ring-inner"><b id="scoreBig"></b><span>SCORE</span></div></div>
+      <h2 id="resultTitle" class="resTitle"></h2>
+      <p id="resultSub" class="resSub"></p>
+      <button class="btn" id="reviewBtn">Review Answers</button>
+      <button class="btn secondary" id="viewFullBtn">View Full Result</button>
+    </div>
+  </div>
+
+  <!-- FULL RESULT (hidden from student, kept for later use) -->
+  <div id="fullResult" class="screen">
+    <div class="pageWrap">
+    <div class="fr-marks"><b id="frMarks"></b><span>MARKS OBTAINED</span></div>
+    <div class="fr-card">
+      <div class="fr-row"><span>Name</span><b id="frName"></b></div>
+      <div class="fr-row"><span>Roll Number</span><b id="frRoll"></b></div>
+      <div class="fr-row"><span>Father's Name</span><b id="frFather"></b></div>
+      <div class="fr-row"><span>Course</span><b id="frCourse"></b></div>
+      <div class="fr-row"><span>Submitted On</span><b id="frDate"></b></div>
+    </div>
+    <button class="btn secondary" id="backFromFull">Back</button>
+    </div>
+  </div>
+
+  <!-- REVIEW (hidden from student, kept for later use) -->
+  <div id="review" class="screen">
+    <div class="pageWrap reviewWrap">
+      <h3 class="reviewTitle">Answer Review</h3>
+      <div class="scroll" id="reviewList"></div>
+      <button class="btn secondary" id="backFromReview">Back to Result</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- SESSION GUARD ---------- */
+const examBranch = sessionStorage.getItem('examBranch') || 'Kochas'; // branch login removed - default value kept only for saving
+const examStudent = JSON.parse(sessionStorage.getItem('examStudent') || 'null');
+if (!examStudent){ window.location.href = 'student.html'; }
+
+const TALLY_QUESTIONS = [
+{ q:"किसी Voucher में Party A/c Name का क्या अर्थ है?", opts:["Transaction से संबंधित Party का Ledger", "केवल Company का नाम", "केवल Employee का नाम", "Stock Item का नाम"], correct:0 },
+{ q:"Purchase Voucher में Rate और Quantity का उपयोग किसलिए होता है?", opts:["Item का amount calculate करने के लिए", "Ledger का नाम बदलने के लिए", "Voucher cancel करने के लिए", "Financial Year बदलने के लिए"], correct:0 },
+{ q:"Discount output किसके अंतर्गत आता है?", opts:["indirect income", "indirect expense", "direct income", "direct expense"], correct:1 },
+{ q:"Discount intput किसके अंतर्गत आता है?", opts:["indirect income", "indirect expense", "direct income", "direct expense"], correct:0 },
+{ q:"Delivery Note का उपयोग किसलिए होता है?", opts:["Goods dispatch/delivery record करने के लिए", "Salary payment के लिए", "Loan interest के लिए", "Capital contribution के लिए"], correct:0 },
+{ q:"Receipt Note का उपयोग सामान्यतः किसलिए होता है?", opts:["Supplier से goods received record करने के लिए", "Customer को salary देने के लिए", "Owner की drawings record करने के लिए", "Bank charges reverse करने के लिए"], correct:0 },
+{ q:"Physical Stock Voucher क्यों बनाया जाता है?", opts:["Actual stock count करने के लिए", "केवल bank balance बढ़ाने के लिए", "केवल sales invoice print करने के लिए", "केवल capital बदलने के लिए"], correct:0 },
+{ q:"Business के लिए ₹12,000 का Printer cash में खरीदा। सही entry चुनें।", opts:["By Printer A/c ₹12,000          To Cash A/c ₹12,000", "By Cash A/c ₹12,000          To Printer A/c ₹12,000", "By Sales A/c ₹12,000          To Cash A/c ₹12,000", "By Rent A/c ₹12,000          To Capital A/c ₹12,000"], correct:0 },
+{ q:"Bank ने ₹250 bank charges काटे। सही entry कौन-सी है?", opts:["By Bank Charges A/c ₹250          To Bank A/c ₹250", "By Bank A/c ₹250          To Bank Charges A/c ₹250", "By Cash A/c ₹250          To Sales A/c ₹250", "By Capital A/c ₹250          To Bank A/c ₹250"], correct:0 },
+{ q:"Bank से ₹1,000 interest income प्राप्त हुई। सही entry चुनें।", opts:["By Bank A/c ₹1,000          To Interest Received A/c ₹1,000", "By Interest Received A/c ₹1,000          To Bank A/c ₹1,000", "By Interest Expense A/c ₹1,000          To Bank A/c ₹1,000", "By Purchase A/c ₹1,000          To Bank A/c ₹1,000"], correct:0 },
+{ q:"Sales order का shortcut key कौन सा है ", opts:["Alt+F8", "Ctrl+F6", "ctrl+F8", "Alt+F7"], correct:2 },
+{ q:"Customer ने ₹3,000 के goods return किए, credit sale थी। सही entry चुनें।", opts:["By Sales Returns A/c ₹3,000          To Customer A/c ₹3,000", "By Customer A/c ₹3,000          To Sales Returns A/c ₹3,000", "By Cash A/c ₹3,000          To Sales A/c ₹3,000", "By Purchase A/c ₹3,000          To Customer A/c ₹3,000"], correct:0 },
+{ q:"Office Stationery ₹800 cash में खरीदी। सही entry चुनें।", opts:["By Stationery Expense A/c ₹800          To Cash A/c ₹800", "By Cash A/c ₹800          To Stationery Expense A/c ₹800", "By Sales A/c ₹800          To Cash A/c ₹800", "By Capital A/c ₹800          To Stationery A/c ₹800"], correct:0 },
+{ q:"Advertisement Expense ₹2,500 bank से pay किया। सही entry कौन-सी है?", opts:["By Advertisement Expense A/c ₹2,500          To Bank A/c ₹2,500", "By Bank A/c ₹2,500          To Advertisement Expense A/c ₹2,500", "By Sales A/c ₹2,500          To Bank A/c ₹2,500", "By Capital A/c ₹2,500          To Advertisement A/c ₹2,500"], correct:0 },
+{ q:"Insurance Premium ₹6,000 cash में pay किया। सही entry चुनें।", opts:["By Insurance Expense A/c ₹6,000          To Cash A/c ₹6,000", "By Cash A/c ₹6,000          To Insurance Expense A/c ₹6,000", "By Sales A/c ₹6,000          To Cash A/c ₹6,000", "By Capital A/c ₹6,000          To Insurance A/c ₹6,000"], correct:0 },
+{ q:"Customer से ₹500 interest received हुआ। सही entry कौन-सी है?", opts:["By Cash A/c ₹500          To Interest Received A/c ₹500", "By Interest Received A/c ₹500          To Cash A/c ₹500", "By Interest Expense A/c ₹500          To Cash A/c ₹500", "By Purchase A/c ₹500          To Capital A/c ₹500"], correct:0 },
+{ q:"₹2,000 की wages cash में pay की गईं। सही entry चुनें।", opts:["By Wages A/c ₹2,000          To Cash A/c ₹2,000", "By Cash A/c ₹2,000          To Wages A/c ₹2,000", "By Sales A/c ₹2,000          To Cash A/c ₹2,000", "By Capital A/c ₹2,000          To Wages A/c ₹2,000"], correct:0 },
+{ q:"Office के लिए ₹15,000 का AC bank से खरीदा। सही entry चुनें।", opts:["By Air Conditioner A/c ₹15,000          To Bank A/c ₹15,000", "By Bank A/c ₹15,000          To Air Conditioner A/c ₹15,000", "By Purchase A/c ₹15,000          To Sales A/c ₹15,000", "By Cash A/c ₹15,000          To Capital A/c ₹15,000"], correct:0 },
+{ q:"Owner ने ₹10,000 का personal expense business cash से pay किया। सही entry चुनें।", opts:["By Drawings A/c ₹10,000          To Cash A/c ₹10,000", "By Cash A/c ₹10,000          To Drawings A/c ₹10,000", "By Salary A/c ₹10,000          To Cash A/c ₹10,000", "By Rent A/c ₹10,000          To Capital A/c ₹10,000"], correct:0 },
+{ q:"Bad Debts Recovered ₹1,200 cash में मिले। सही entry चुनें।", opts:["By Cash A/c ₹1,200          To Bad Debts Recovered A/c ₹1,200", "By Bad Debts Recovered A/c ₹1,200          To Cash A/c ₹1,200", "By Bad Debts A/c ₹1,200          To Cash A/c ₹1,200", "By Purchase A/c ₹1,200          To Capital A/c ₹1,200"], correct:0 },
+{ q:"Outstanding Electricity Expense ₹900 record किया। सही entry कौन-सी है?", opts:["By Electricity Expense A/c ₹900          To Outstanding Electricity Expense A/c ₹900", "By Outstanding Electricity Expense A/c ₹900          To Electricity Expense A/c ₹900", "By Cash A/c ₹900          To Electricity Expense A/c ₹900", "By Sales A/c ₹900          To Cash A/c ₹900"], correct:0 },
+{ q:"Prepaid Insurance ₹1,000 का adjustment करना है। सही entry चुनें।", opts:["By Prepaid Insurance A/c ₹1,000          To Insurance Expense A/c ₹1,000", "By Insurance Expense A/c ₹1,000          To Prepaid Insurance A/c ₹1,000", "By Cash A/c ₹1,000          To Insurance Expense A/c ₹1,000", "By Sales A/c ₹1,000          To Capital A/c ₹1,000"], correct:0 },
+{ q:"Sundry Debtors group में सामान्यतः किस प्रकार के ledgers रखे जाते हैं?", opts:["Customers", "Suppliers", "Expenses", "Fixed Assets"], correct:0 },
+{ q:"Sundry Creditors group में सामान्यतः किस प्रकार के ledgers रखे जाते हैं?", opts:["Customers", "Suppliers", "Sales Accounts", "Bank Accounts"], correct:1 },
+{ q:"Bank Accounts group में कौन-सा ledger रखना उचित है?", opts:["HDFC Bank A/c", "Rent A/c", "Sales A/c", "Capital A/c"], correct:0 },
+{ q:"Fixed Assets group में कौन-सा ledger रखना उचित है?", opts:["Computer A/c", "Salary A/c", "Sales A/c", "Discount Received A/c"], correct:0 },
+{ q:"Direct Expenses में कौन-सा उदाहरण आ सकता है?", opts:["Manufacturing Wages", "Sales Income", "Capital", "Customer Advance"], correct:0 },
+{ q:"Indirect Expenses में कौन-सा उदाहरण आ सकता है?", opts:["Office Rent", "Sales Revenue", "Capital Introduced", "Customer Receivable"], correct:0 },
+{ q:"Indirect Income का उदाहरण कौन-सा हो सकता है?", opts:["Interest Received", "Office Rent Paid", "Furniture Purchased", "Salary Paid"], correct:0 },
+{ q:"Unit of Measure का उदाहरण कौन-सा है?", opts:["Pcs", "Sales", "Capital", "Creditor"], correct:0 },
+{ q:"Godown का उपयोग किसलिए होता है?", opts:["Stock location track करने के लिए", "Salary calculation के लिए", "Customer receipt के लिए", "Bank loan interest के लिए"], correct:0 },
+{ q:"Tally में नया Stock Item बनाने के लिए किस option का उपयोग किया जाता है?", opts:["Create Stock Item", "Create stock group", "Create Voucher", "Create Bank"], correct:0 },
+{ q:"Stock Item बनाते समय Name field में क्या enter करते हैं?", opts:["Item का नाम", "Company का password", "Bank balance", "Voucher number"], correct:0 },
+{ q:"Stock Item में Under field का क्या उपयोग है?", opts:["Stock Group select करने के लिए", "unit करने के लिए", "Bank account बनाने के लिए", "Voucher cancel करने के लिए"], correct:0 },
+{ q:"Stock Item में Units field का उपयोग किसलिए होता है?", opts:["Item की unit select करने के लिए", "Ledger group select करने के लिए", "Company name बदलने के लिए", "Voucher date बदलने के लिए"], correct:0 },
+{ q:"Stock Item में कौन-सी Unit चुनी जा सकती है?", opts:["Pcs", "Kg", "Pcs", "उपरोक्त सभी"], correct:3 },
+{ q:"Stock Group बनाने का मुख्य उद्देश्य क्या है?", opts:["Stock Items को group करना", "केवल Group बनाना", "केवल GST payment करना", "केवल company rename करना"], correct:0 },
+{ q:"Stock Item में Rate का उपयोग किसलिए होता है?", opts:["Item की प्रति unit दर enter करने के लिए", "Company password बदलने के लिए", "GST Return बंद करने के लिए", "Ledger group बनाने के लिए"], correct:0 },
+{ q:"Stock Item में Godown field किसलिए उपयोगी है?", opts:["Stock की location select करने के लिए", "GSTIN enter करने के लिए", "Bank account select करने के लिए", "Voucher type बदलने के लिए"], correct:0 },
+{ q:"Tally में Godown बनाने के लिए किस feature का उपयोग होता है?", opts:["Create Godown", "Create Voucher", "Create Ledger", "Create Cost Centre"], correct:0 },
+{ q:"Stock Journal Voucher का उपयोग किसलिए किया जा सकता है?", opts:["Stock transfer करने के लिए", "केवल salary pay करने के लिए", "केवल customer receipt के लिए", "केवल bank reconciliation के लिए"], correct:0 },
+{ q:"Physical Stock Voucher किस काम आता है?", opts:["Actual stock quantity देखने के लिए", "केवल sales invoice बनाने के लिए", "केवल GSTIN update करने के लिए", "केवल ledger rename करने के लिए"], correct:0 },
+{ q:"Stock Summary Report में क्या देखा जा सकता है?", opts:["Stock items की quantity और value", "केवल employee attendance", "केवल company password", "केवल bank charges"], correct:0 },
+{ q:"Stock Item की गलत Unit select हो गई है। क्या करना चाहिए?", opts:["Alter --> Stock Item", "गलत Unit रहने देना", "सभी Ledgers delete करना", "GST Return बंद करना"], correct:0 },
+{ q:"Tally में GST enable करने के लिए किस section में जाना होता है?", opts:["F11", "केवल Stock Summary", "केवल Day Book", "केवल Cost Centre"], correct:0 },
+{ q:"GST Details में Registration Type का उपयोग किसलिए होता है?", opts:["Company की GST registration category set करने के लिए", "Stock Item का नाम बदलने के लिए", "Voucher number generate करने के लिए", "Godown बनाने के लिए"], correct:0 },
+{ q:"Stock Item में GST applicability किससे संबंधित है?", opts:["Item पर लागू tax configuration", "Company का password", "Bank account number", "Voucher narration"], correct:0 },
+{ q:"Tally में GST Rate Details कहाँ configure की जा सकती हैं?", opts:["Stock Group", "Day Book में", "Bank Reconciliation में", "Cost Centre में"], correct:0 },
+{ q:"GST सहित Purchase Invoice record करने के लिए कौन-सा Voucher सामान्यतः उपयोग होता है?", opts:["Purchase Voucher", "Receipt Voucher", "Contra Voucher", "Physical Stock Voucher"], correct:0 },
+{ q:"Tally में CGST और SGST Ledgers का उपयोग किसलिए होता है?", opts:["state-central tax के लिए", "Stock Group बनाने के लिए", "Bank reconciliation के लिए", "Godown transfer के लिए"], correct:0 },
+{ q:"Tally Prime में Employee Group बनाने का मुख्य उद्देश्य क्या है?", opts:["Stock रखने के लिए", "Employees को department wise karna", "GST भरने के लिए", "Sales Invoice बनाने के लिए"], correct:1 },
+{ q:"Employee Group किसका हिस्सा है?", opts:["Payroll", "Inventory", "Banking", "Cost Centre ही केवल"], correct:0 },
+{ q:"यदि किसी कंपनी में Sales और Accounts Department हैं, तो क्या बनाया जा सकता है?", opts:["Stock Groups", "Employee Groups", "Godowns", "Voucher Classes"], correct:1 },
+{ q:"Employee Group बनाते समय कौन-सी जानकारी मुख्य रूप से दर्ज की जाती है?", opts:["Group Name", "Stock Quantity", "GST Rate", "Invoice Number"], correct:0 },
+{ q:"किसी Employee को सही department में रखने के लिए क्या करना चाहिए?", opts:["उसे Stock Item बनाना", "उसे Employee Group से जोड़ना", "उसे Ledger Group में डालना", "उसे Godown में रखना"], correct:1 },
+{ q:"Employee Group का उदाहरण कौन-सा है?", opts:["Raw Material", "Sales Department", "Sundry Debtors", "Finished Goods"], correct:1 },
+{ q:"यदि कंपनी में अलग-अलग departments के employees हैं, तो Employee Groups कैसे मदद करते हैं?", opts:["Department-wise organization में", "GST calculation में ही", "Stock valuation में", "Bank reconciliation में"], correct:0 },
+{ q:"Employee Group और Stock Group में क्या अंतर है?", opts:["दोनों एक ही हैं", "Emp Group, Emp के लिए, Stock Group, stock के लिए", "Employee Group केवल GST के लिए", "Stock Group कर्मचारियों की salary के लिए"], correct:1 },
+{ q:"किसी employee को दूसरे department में transfer करने पर क्या update करना पड़ सकता है?", opts:["Employee Group", "Stock Item", "Godown", "Purchase Ledger ही"], correct:0 },
+{ q:"Employee Group किस प्रकार की जानकारी को व्यवस्थित करता है?", opts:["departmental grouping", "Inventory valuation", "Customer credit limit", "Purchase order"], correct:0 },
+{ q:"Delivery Note का shortcut key कौन सा है ", opts:["Alt+F8", "Ctrl+F6", "ctrl+F7", "Alt+F7"], correct:0 },
+{ q:"यदि सभी Accounts Department के employees एक group में हैं, तो नया Accounts employee जोड़ते समय क्या चुनना उचित है?", opts:["Accounts Employee Group", "Raw Material Group", "Sundry Creditors", "Finished Goods"], correct:0 },
+{ q:"Employee Group का नाम बदलने पर क्या बदलता है?", opts:["Group का नाम", "सभी employees की salary 2x", "Stock quantity", "GST rate"], correct:0 },
+{ q:"Employee Groups का सही उपयोग कौन-सा है?", opts:["Employees को विभागों के अनुसार बाँटना", "Products की expiry date रखना", "GST invoice print करना", "Bank statement import करना"], correct:0 },
+{ q:"Tally Prime में Payroll features का उपयोग किस काम के लिए किया जाता है?", opts:["Salary, emp, payroll, manage के लिए", "stock purchase sell records ke liye के लिए", "sales entry के लिए", "bank loan के लिए"], correct:0 },
+{ q:"Employee की designation किस प्रकार की जानकारी है?", opts:["Job/position detail", "Inventory detail", "GST detail", "Voucher numbering detail"], correct:0 },
+{ q:"Employee की salary structure सेट करने के लिए किसका उपयोग किया जाता है?", opts:["Pay Heads", "Stock Groups", "Godowns", "Purchase Orders"], correct:0 },
+{ q:"Basic Salary दर्ज करने के लिए सामान्यतः किसका उपयोग होता है?", opts:["Pay Head", "Stock Category", "Cost Centre Category ही", "Bank Reconciliation"], correct:0 },
+{ q:"Pay Head का मुख्य काम क्या है?", opts:["Salary component को define करना", "Employee Group delete करना", "Stock transfer करना", "GSTIN generate करना"], correct:0 },
+{ q:"इनमें से कौन-सा Earnings Pay Head का उदाहरण है?", opts:["Basic Salary", "Employee Salary Deduction", "Stock Loss", "Purchase Return"], correct:0 },
+{ q:"stock journal का shortcut key कौन सा है ", opts:["Alt+F8", "Ctrl+F6", "ctrl+F7", "Alt+F7"], correct:3 },
+{ q:"Rejection in का shortcut key कौन सा है ", opts:["Alt+F8", "Ctrl+F6", "ctrl+F7", "Alt+F7"], correct:1 },
+{ q:"Reciept Note का shortcut key कौन सा है ", opts:["Alt+F8", "Alt+F9", "ctrl+F8", "Alt+F4"], correct:1 },
+{ q:"Payroll Voucher का उपयोग किस काम के लिए होता है?", opts:["Payroll-related entries record", "Stock voucher बनाने के लिए", "Company logo बदलने के लिए", "Godown create करने के लिए"], correct:0 },
+{ q:"Tally Prime में Attendance Voucher का उपयोग किस लिए किया जाता है?", opts:["Emp attendance record के लिए", "stock attendance record के लिए", "Attendece return file करने के लिए", "Stock item create करने के लिए"], correct:0 },
+{ q:"Attendance Type का उदाहरण कौन-सा हो सकता है?", opts:["Present", "Sundry Debtors", "Raw Material", "Sales Ledger"], correct:0 },
+{ q:"Employee की उपस्थिति दर्ज करने के लिए किस प्रकार की entry उपयोगी है?", opts:["Attendance Voucher", "Sales Voucher", "Purchase Order", "Stock Journal ही"], correct:0 },
+{ q:"Employee ने 26 दिन काम किया है। यह जानकारी किस काम में उपयोगी हो सकती है?", opts:["Attendance payroll calculation", "Stock valuation", "GST invoice numbering", "Godown transfer"], correct:0 },
+{ q:"Attendance data का उपयोग किसमें किया जा सकता है, यदि payroll setup इसके लिए configured हो?", opts:["Salary calculation", "Stock reorder", "Customer outstanding", "Bank reconciliation"], correct:0 },
+{ q:"Salary calculation के लिए कौन-सी जानकारी उपयोगी होती है?", opts:["Pay Heads", "Stock Summary", "Sales Order", "Godown Name"], correct:0 },
+
+];
+
+/* ---------------------------------------------------------------
+   DCA paper — separate question bank. Paste DCA questions below
+   in the EXACT same format as ADCA_QUESTIONS above:
+   { q:"1. Your question?", opts:["A","B","C","D"], correct:0 },
+   --------------------------------------------------------------- */
+const DCA_QUESTIONS = [
+  // { q:"1. Example DCA question?", opts:["Option A","Option B","Option C","Option D"], correct:0 },
+];
+
+/* Maps the course selected on student.html to its question bank */
+const QUESTION_SETS = {
+  "DCA": DCA_QUESTIONS,
+  "Tally":TALLY_QUESTIONS
+};
+
+const TOTAL_TIME = 4200; // total test time in seconds
+let current = 0, selected = [], left = [], timerInterval, timeLeft;
+let finished = false;
+let questions = []; // shuffled copy used for the current attempt (built fresh in startQuiz)
+
+/* Pick the correct bank based on the student's selected course */
+const questionBank = QUESTION_SETS[examStudent && examStudent.course] || [];
+if (questionBank.length === 0){
+  document.addEventListener('DOMContentLoaded', () => {
+    alert(`No questions found for course "${examStudent ? examStudent.course : ''}". Please add questions for this course in test.html (TALLY_QUESTIONS or ADCA_QUESTIONS array).`);
+  });
+}
+
+/* ---------- SHUFFLE HELPERS ---------- */
+function shuffleArray(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* Builds a fresh shuffled quiz: questions in random order, AND options
+   within each question also shuffled (correct index remapped accordingly).
+   Leading numbers like "23. " in the question bank text are stripped,
+   since numbering is now shown dynamically based on shuffled position. */
+function buildShuffledQuestions(bank){
+  return shuffleArray(bank).map(item => {
+    const cleanQ = item.q.replace(/^\s*\d+\.\s*/, '');
+    if (item.noShuffle){
+      return { q: cleanQ, opts: item.opts.slice(), correct: item.correct, topic: item.topic };
+    }
+    const optOrder = shuffleArray(item.opts.map((_, i) => i));
+    const newOpts = optOrder.map(i => item.opts[i]);
+    const newCorrect = optOrder.indexOf(item.correct);
+    return { q: cleanQ, opts: newOpts, correct: newCorrect, topic: item.topic };
+  });
+}
+
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function $(id){ return document.getElementById(id); }
+const screens = { home:$('home'), quiz:$('quiz'), result:$('result'), fullResult:$('fullResult'), review:$('review') };
+function show(name){
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+}
+
+/* ---------- time formatting (hh:mm:ss) ---------- */
+function fmtTime(sec){
+  const t = Math.max(0, Math.ceil(sec));
+  const hh = String(Math.floor(t/3600)).padStart(2,'0');
+  const mm = String(Math.floor((t%3600)/60)).padStart(2,'0');
+  const ss = String(t%60).padStart(2,'0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+/* ---------- INIT START SCREEN ---------- */
+if (examStudent){
+  $('hName').textContent = examStudent.name;
+  $('hRoll').textContent = examStudent.roll;
+  $('hFather').textContent = examStudent.fatherName;
+  $('hCourse').textContent = examStudent.course;
+  $('homeTopic').textContent = examStudent.course;
+}
+$('statLine').textContent = `${questionBank.length} Questions  •  Time : ${fmtTime(TOTAL_TIME)}`;
+
+/* ---------- QUIZ FLOW ---------- */
+$('startBtn').addEventListener('click', startQuiz);
+
+function startQuiz(){
+  if (!questionBank.length) return;
+  questions = buildShuffledQuestions(questionBank);
+  current = 0;
+  selected = new Array(questions.length).fill(-1);
+  left = new Array(questions.length).fill(false);
+  timeLeft = TOTAL_TIME;
+  $('qName').textContent = examStudent ? examStudent.name : '';
+  $('qRoll').textContent = examStudent ? examStudent.roll : '';
+  $('fmText').textContent = questions.length;
+  lastShown = -1;
+  show('quiz');
+  buildPalette();
+  updateTimerDisplay();
+  renderQuestion();
+  finished = false;
+  const endTime = Date.now() + TOTAL_TIME * 1000;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft = (endTime - Date.now()) / 1000;
+    updateTimerDisplay();
+    if (timeLeft <= 0){ clearInterval(timerInterval); finishQuiz(); }
+  }, 200);
+}
+
+function updateTimerDisplay(){
+  $('timerText').textContent = fmtTime(timeLeft);
+}
+
+const LETTERS = ['A','B','C','D','E','F'];
+let lastShown = -1;
+
+/* Q.No panel on the right: one box per question */
+function buildPalette(){
+  const list = $('qList');
+  list.innerHTML = '';
+  questions.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'qBox';
+    b.id = 'qBox' + i;
+    b.textContent = i + 1;
+    b.addEventListener('click', () => goTo(i));
+    list.appendChild(b);
+  });
+}
+
+function updatePalette(){
+  questions.forEach((_, i) => {
+    let cls = 'qBox';
+    if (i === current) cls += ' cur';
+    else if (selected[i] >= 0) cls += ' answered';          // answered & moved on -> green
+    else if (left[i]) cls += ' skipped';                    // left without answering -> red
+    $('qBox' + i).className = cls;
+  });
+  const cur = $('qBox' + current), list = $('qList');
+  if (cur){
+    if (cur.offsetTop < list.scrollTop) list.scrollTop = cur.offsetTop - 8;
+    else if (cur.offsetTop + cur.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = cur.offsetTop + cur.offsetHeight - list.clientHeight + 8;
+  }
+}
+
+function renderQuestion(){
+  const item = questions[current];
+  $('qCount').textContent = `${current+1}/${questions.length}`;
+  $('topicText').textContent = item.topic || (examStudent ? examStudent.course : 'Topic');
+  $('qText').textContent = `Q ${current+1}. ${item.q}`;
+
+  const box = $('optionsBox');
+  box.innerHTML = '';
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt' + (selected[current] === i ? ' selected' : '');
+    const l = document.createElement('span'); l.className = 'ol'; l.textContent = LETTERS[i] + '.';
+    const t = document.createElement('span'); t.className = 'ot'; t.textContent = opt;
+    b.appendChild(l); b.appendChild(t);
+    b.addEventListener('click', () => {
+      selected[current] = i;
+      renderQuestion();
+    });
+    box.appendChild(b);
+  });
+
+  if (lastShown !== current){ $('qScroll').scrollTop = 0; lastShown = current; }
+  $('prevBtn').disabled = current === 0;
+  $('nextBtn').disabled = current === questions.length - 1;
+  updatePalette();
+}
+
+/* every time we leave a question, remember it - unanswered ones turn red */
+function goTo(i){
+  if (i < 0 || i >= questions.length || i === current) return;
+  left[current] = true;
+  current = i;
+  renderQuestion();
+}
+$('prevBtn').addEventListener('click', () => goTo(current - 1));
+$('nextBtn').addEventListener('click', () => goTo(current + 1));
+$('submitBtn').addEventListener('click', () => {
+  showConfirm('Submit the test now? You won\'t be able to change answers after this.', finishQuiz);
+});
+
+function showConfirm(message, onYes){
+  const overlay = document.createElement('div');
+  overlay.id = 'confirmOverlay';
+  overlay.style.cssText = 'position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:999; padding:20px;';
+  overlay.innerHTML = `
+    <div style="background:#fff; border:2px solid #000; max-width:400px; width:100%; text-align:center;">
+      <div style="background:#002060; color:#fff; padding:10px; font-size:19px;">Confirm Submit</div>
+      <div style="padding:22px;">
+        <p style="font-size:17px; margin-bottom:20px; line-height:1.5;">${message}</p>
+        <div style="display:flex; gap:12px;">
+          <button id="confirmNo" class="btn secondary" style="flex:1;">Cancel</button>
+          <button id="confirmYes" class="btn submit" style="flex:1;">Submit</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#confirmNo').addEventListener('click', () => overlay.remove());
+  overlay.querySelector('#confirmYes').addEventListener('click', () => { overlay.remove(); onYes(); });
+}
+
+function finishQuiz(){
+  if (finished) return;
+  finished = true;
+  clearInterval(timerInterval);
+  const od = document.getElementById('confirmOverlay'); if (od) od.remove();
+  let score = 0;
+  const answers = questions.map((item, i) => {
+    const chosenIdx = selected[i];
+    const isCorrect = chosenIdx === item.correct;
+    if (isCorrect) score++;
+    return {
+      question: `${i+1}. ${item.q}`,
+      yourAnswer: chosenIdx >= 0 ? item.opts[chosenIdx] : '(not answered)',
+      rightAnswer: item.opts[item.correct],
+      isCorrect: isCorrect
+    };
+  });
+  window._lastScore = score;
+
+  const pct = Math.round((score/questions.length)*100);
+  $('ring').style.setProperty('--pct', pct);
+  $('scoreBig').textContent = `${score}/${questions.length}`;
+  $('resultTitle').textContent = pct >= 80 ? 'Excellent! 🎉' : pct >= 50 ? 'Good Job! 👍' : 'Keep Practicing 💪';
+  $('resultSub').textContent = `You scored ${pct}% on this quiz.`;
+  show('result');
+
+  /* Build the record once (used for both saving and the Full Result screen) */
+  const record = {
+    branch: examBranch,
+    name: examStudent ? examStudent.name : '',
+    roll: examStudent ? examStudent.roll : '',
+    fatherName: examStudent ? examStudent.fatherName : '',
+    course: examStudent ? examStudent.course : '',
+    marks: score,
+    totalMarks: questions.length,
+    dateTime: new Date().toISOString(),
+    answers: answers
+  };
+
+  /* Fill the Full Result screen */
+  $('frMarks').textContent = `${record.marks}/${record.totalMarks}`;
+  $('frName').textContent = record.name;
+  $('frRoll').textContent = record.roll;
+  $('frFather').textContent = record.fatherName;
+  $('frCourse').textContent = record.course;
+  $('frDate').textContent = new Date(record.dateTime).toLocaleString();
+
+  /* Nothing is saved anywhere. Result/review live only in this page's memory,
+     so they disappear as soon as the page is closed or refreshed. */
+  sessionStorage.removeItem('examStudent');
+  sessionStorage.removeItem('examBranch');
+}
+
+/* ---------- VIEW FULL RESULT ---------- */
+const viewFullBtnEl = $('viewFullBtn');
+if (viewFullBtnEl){ viewFullBtnEl.addEventListener('click', () => show('fullResult')); }
+const backFromFullEl = $('backFromFull');
+if (backFromFullEl){ backFromFullEl.addEventListener('click', () => show('result')); }
+
+/* ---------- REVIEW BUTTON (null-safe) ---------- */
+const reviewBtnEl = $('reviewBtn');
+if (reviewBtnEl){
+  reviewBtnEl.addEventListener('click', () => {
+    const list = $('reviewList');
+    list.innerHTML = '';
+    questions.forEach((item, i) => {
+      const chosen = selected[i];
+      const ok = chosen === item.correct;
+      const chosenText = chosen >= 0 ? item.opts[chosen] : '(not answered)';
+      const div = document.createElement('div');
+      div.className = 'rev-item';
+      div.innerHTML = `
+        <div class="rev-q">${i+1}. ${esc(item.q)}</div>
+        <div class="rev-a ${ok ? 'ok' : 'bad'}">Your answer: ${esc(chosenText)}</div>
+        ${ok ? '' : `<div class="rev-a ok">Correct answer: ${esc(item.opts[item.correct])}</div>`}
+      `;
+      list.appendChild(div);
+    });
+    show('review');
+  });
+}
+
+/* ---------- BACK FROM REVIEW BUTTON (null-safe) ---------- */
+const backFromReviewEl = $('backFromReview');
+if (backFromReviewEl){
+  backFromReviewEl.addEventListener('click', () => show('result'));
+}
+</script>
+</body>
+</html>

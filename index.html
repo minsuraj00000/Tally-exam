@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hi-Tech Computer Academy Kochas</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { width:100%; height:100%; margin:0; }
+  .app, .app.full { width:100% !important; max-width:none !important; height:100vh !important; min-height:100vh; margin:0 !important; border:none !important; border-radius:0 !important; box-shadow:none !important; display:flex; flex-direction:column; }
+  .page { flex:1; width:100%; max-width:560px; margin:0 auto; padding:30px 24px; overflow-y:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; box-sizing:border-box; text-align:center; }
+  .page .ribbon { margin-bottom:22px; }
+  .page .pageTitle { margin-top:0; }
+  .testGrid { width:100%; display:flex; flex-direction:column; gap:16px; margin-top:6px; }
+  .testBtn { width:100%; max-width:none; padding:18px 16px; line-height:1.3; }
+  .testBtn small { display:block; font-size:14px; opacity:.85; margin-top:4px; }
+
+  @media (max-width:700px){
+    .app, .app.full { height:100dvh !important; min-height:100dvh !important; }
+    .page { padding:18px 16px; }
+    .testBtn { font-size:18px; padding:16px 12px; }
+    .testBtn small { font-size:13px; }
+  }
+</style>
+</head>
+<body>
+<div class="app full">
+  <div class="hdr">Hi-Tech Computer Academy Kochas</div>
+  <div class="page">
+    <div class="ribbon"><span>Online Exam</span></div>
+    <h2 class="pageTitle">Select Test</h2>
+    <p class="sub">Choose a test to begin</p>
+
+    <div class="testGrid">
+      <button class="branchBtn testBtn" data-test="test.html">Tally Test 1<small>80 Questions • Time : 01:10:00</small></button>
+      <button class="branchBtn testBtn" data-test="test2.html">Tally Test 2<small>80 Questions • Time : 01:10:00</small></button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.testBtn').forEach((b) => {
+  b.addEventListener('click', () => {
+    sessionStorage.setItem('examTest', b.dataset.test);
+    window.location.href = 'student.html';
+  });
+});
+</script>
+</body>
+</html>
